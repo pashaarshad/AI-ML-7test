@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DiaPredict AI - Smart Diabetes Prediction & Diagnosis</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation / Logo -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>DiaPredict <span>AI</span></h1>
+                    <p>Clinical Decision Support System</p>
+                </div>
+            </div>
+            <div class="header-status">
+                <span class="status-indicator active"></span>
+                <span class="status-text">Models Loaded & Ready</span>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="hero-banner" style="background-image: linear-gradient(rgba(10, 10, 20, 0.75), rgba(10, 10, 20, 0.95)), url('{{ url_for('static', filename='hero_bg.png') }}');">
+            <div class="hero-content">
+                <h2>Empowering Early Detection</h2>
+                <p>An advanced analytical dashboard predicting diabetes risk probabilities and clinical diagnoses utilizing multiple machine learning classification algorithms trained on patient clinical data.</p>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Column: Analytics & Model Metrics -->
+            <div class="dashboard-column left-column">
+                
+                <!-- Model Performance Comparison -->
+                <div class="dashboard-card glassmorphic" id="metrics-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-chart-line card-icon"></i>
+                        <h3>Model Performance Matrix</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="section-desc">Comparing accuracy, precision, recall, and ROC-AUC score for each trained classifier on the test dataset.</p>
+                        <div class="table-container">
+                            <table id="metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Algorithm</th>
+                                        <th>Accuracy</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>ROC-AUC</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="table-loading">
+                                        <td colspan="6">Loading trained models...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="dashboard-card glassmorphic" id="chart-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-chart-bar card-icon"></i>
+                        <h3>Accuracy Comparison Chart</h3>
+                    </div>
+                    <div class="card-body chart-body">
+                        <canvas id="accuracyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Data Explorer Panel -->
+                <div class="dashboard-card glassmorphic" id="data-explorer-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-database card-icon"></i>
+                        <h3>Dataset Insights & Explorer</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-buttons">
+                            <button class="tab-btn active" onclick="switchTab('stats-tab')">Feature Distribution</button>
+                            <button class="tab-btn" onclick="switchTab('sample-tab')">Data Sample Preview</button>
+                        </div>
+
+                        <!-- Stats Tab -->
+                        <div id="stats-tab" class="tab-content active">
+                            <p class="section-desc">Summary statistics of clinical variables and correlation strength with diabetes occurrence.</p>
+                            <div class="table-container">
+                                <table id="stats-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Feature</th>
+                                            <th>Mean</th>
+                                            <th>Std Dev</th>
+                                            <th>Min</th>
+                                            <th>Max</th>
+                                            <th>Correlation</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic stats injection -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Sample Tab -->
+                        <div id="sample-tab" class="tab-content">
+                            <p class="section-desc">First 10 sample records from the diagnostic dataset.</p>
+                            <div class="table-container">
+                                <table id="sample-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Preg.</th>
+                                            <th>Glucose</th>
+                                            <th>BP</th>
+                                            <th>SkinThick</th>
+                                            <th>Insulin</th>
+                                            <th>BMI</th>
+                                            <th>Pedigree</th>
+                                            <th>Age</th>
+                                            <th>Outcome</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Dynamic sample injection -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Predictor & Results Form -->
+            <div class="dashboard-column right-column">
+                
+                <!-- Prediction Engine Form -->
+                <div class="dashboard-card glassmorphic primary-card" id="predictor-card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-stethoscope card-icon"></i>
+                        <h3>Patient Analytical Engine</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="prediction-form" onsubmit="handleFormSubmit(event)">
+                            
+                            <!-- Model Selection & Mode Selection in Grid -->
+                            <div class="form-row split-row">
+                                <div class="form-group">
+                                    <label for="model-select">Classification Algorithm</label>
+                                    <div class="select-wrapper">
+                                        <select id="model-select" required>
+                                            <option value="Random Forest" selected>Random Forest Ensemble (Recommended)</option>
+                                            <option value="Logistic Regression">Logistic Regression (Linear)</option>
+                                            <option value="Decision Tree">Decision Tree Classifier</option>
+                                            <option value="Support Vector Machine">Support Vector Machine (SVC)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Analysis Mode</label>
+                                    <div class="mode-toggle-group">
+                                        <button type="button" class="mode-btn active" id="mode-prediction" onclick="setMode('prediction')">
+                                            <i class="fa-solid fa-percent"></i> Risk Risk
+                                        </button>
+                                        <button type="button" class="mode-btn" id="mode-diagnosis" onclick="setMode('diagnosis')">
+                                            <i class="fa-solid fa-prescription-bottle-medical"></i> Diagnose Status
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="form-divider">
+
+                            <!-- Patient Clinical Features Grid -->
+                            <div class="features-grid">
+                                
+                                <!-- Pregnancies -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="Pregnancies">Pregnancies</label>
+                                        <span class="value-display" id="Pregnancies-val">3</span>
+                                    </div>
+                                    <input type="range" id="Pregnancies" min="0" max="17" step="1" value="3" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Number of times pregnant</span>
+                                </div>
+
+                                <!-- Glucose -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="Glucose">Plasma Glucose</label>
+                                        <span class="value-display" id="Glucose-val">120</span>
+                                    </div>
+                                    <input type="range" id="Glucose" min="0" max="200" step="1" value="120" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">2h Oral Glucose Tolerance Test (mg/dL)</span>
+                                </div>
+
+                                <!-- Blood Pressure -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="BloodPressure">Diastolic BP</label>
+                                        <span class="value-display" id="BloodPressure-val">70</span>
+                                    </div>
+                                    <input type="range" id="BloodPressure" min="0" max="122" step="1" value="70" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Diastolic Blood Pressure (mm Hg)</span>
+                                </div>
+
+                                <!-- Skin Thickness -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="SkinThickness">Skin Thickness</label>
+                                        <span class="value-display" id="SkinThickness-val">20</span>
+                                    </div>
+                                    <input type="range" id="SkinThickness" min="0" max="99" step="1" value="20" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Triceps Skin Fold Thickness (mm)</span>
+                                </div>
+
+                                <!-- Insulin -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="Insulin">2-Hour Insulin</label>
+                                        <span class="value-display" id="Insulin-val">80</span>
+                                    </div>
+                                    <input type="range" id="Insulin" min="0" max="846" step="5" value="80" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">2-Hour Serum Insulin (mu U/ml)</span>
+                                </div>
+
+                                <!-- BMI -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="BMI">BMI</label>
+                                        <span class="value-display" id="BMI-val">32.0</span>
+                                    </div>
+                                    <input type="range" id="BMI" min="0.0" max="67.1" step="0.1" value="32.0" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Body Mass Index (weight in kg/(height in m)²)</span>
+                                </div>
+
+                                <!-- Pedigree Function -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="DiabetesPedigreeFunction">Diabetes Pedigree</label>
+                                        <span class="value-display" id="DiabetesPedigreeFunction-val">0.375</span>
+                                    </div>
+                                    <input type="range" id="DiabetesPedigreeFunction" min="0.078" max="2.42" step="0.001" value="0.375" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Diabetes Pedigree Score (hereditary risk)</span>
+                                </div>
+
+                                <!-- Age -->
+                                <div class="feature-input-group">
+                                    <div class="input-header">
+                                        <label for="Age">Age</label>
+                                        <span class="value-display" id="Age-val">33</span>
+                                    </div>
+                                    <input type="range" id="Age" min="21" max="81" step="1" value="33" oninput="updateValDisplay(this)">
+                                    <span class="input-desc">Age of the patient (years)</span>
+                                </div>
+
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <span class="btn-text">Execute Diagnostic Prediction</span>
+                                <i class="fa-solid fa-angles-right"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Analysis Results Panel (Initially Hidden) -->
+                <div class="dashboard-card glassmorphic result-card hidden" id="results-panel">
+                    <div class="card-header">
+                        <i class="fa-solid fa-square-poll-vertical card-icon"></i>
+                        <h3>Diagnostic Analysis Output</h3>
+                    </div>
+                    <div class="card-body">
+                        
+                        <div class="result-summary-box">
+                            <!-- Circular Risk Ring or Label Badge -->
+                            <div class="result-visual-area">
+                                <div class="progress-ring-container" id="risk-ring-container">
+                                    <svg class="progress-ring" width="120" height="120">
+                                        <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.05)" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" />
+                                        <circle class="progress-ring__circle" id="risk-progress-circle" stroke="#10b981" stroke-width="8" stroke-dasharray="314.16" stroke-dashoffset="314.16" fill="transparent" r="50" cx="60" cy="60" />
+                                    </svg>
+                                    <div class="progress-ring-text" id="risk-percentage">0%</div>
+                                </div>
+                                <div class="diagnosis-badge hidden" id="diagnosis-badge">
+                                    <span id="diagnosis-text">Non-Diabetic</span>
+                                    <p class="confidence-label">Confidence: <span id="diagnosis-confidence">0%</span></p>
+                                </div>
+                            </div>
+                            
+                            <div class="result-text-area">
+                                <h4 id="result-status-title">Low Risk Level</h4>
+                                <p id="result-details-text">Evaluation metrics estimate minor risk factors.</p>
+                            </div>
+                        </div>
+
+                        <!-- Explainable AI (XAI) feature values vs dataset averages -->
+                        <div class="xai-section">
+                            <h4><i class="fa-solid fa-brain"></i> Explainable AI (Patient vs Database Average)</h4>
+                            <p class="section-desc text-xs">Shows standard deviations above (+) or below (-) database average. Features above 0 increase classification risk.</p>
+                            <div class="xai-grid" id="xai-container">
+                                <!-- Dynamic XAI cards go here -->
+                            </div>
+                        </div>
+
+                        <!-- Lifestyle & Clinical Recommendations -->
+                        <div class="recommendations-section">
+                            <h4><i class="fa-solid fa-notes-medical"></i> Personalized Clinical Recommendations</h4>
+                            <ul id="advice-list">
+                                <!-- Dynamic advice items -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 DiaPredict AI. Educational clinical decision-support model. Not a substitute for professional medical diagnosis.</p>
+        </footer>
+    </div>
+
+    <!-- JavaScript logic -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
